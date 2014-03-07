@@ -12,7 +12,7 @@
 
 Name: gfs2-utils
 Version: 3.1.6
-Release: 8%{?dist}
+Release: 13%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -39,24 +39,46 @@ URL: https://fedorahosted.org/cluster/wiki/HomePage
 #
 Source0: https://fedorahosted.org/released/gfs2-utils/gfs2-utils-%{version}.tar.gz
 Patch0: bz990683-fsck_gfs2_Add_ability_to_detect_journal_inode_indirect_block_corruption.patch
-Patch1: bz991204-gfs2_grow_Don_t_try_to_open_an_empty_string.patch
+Patch1: bz991204-1-gfs2_grow_Don_t_try_to_open_an_empty_string.patch
 Patch2: bz1000066-gfs2_utils_tests_Switch_to_autotest.patch
 Patch3: bz1001583-1-fsck_gfs2_Allocate_enough_space_for_the_block_map.patch
 Patch4: bz1001583-2-libgfs2_Move_the_BLOCKMAP_macros_into_fsck_gfs2.patch
 Patch5: bz996236-gfs2_tool_catch_interrupts_while_the_metafs_is_mounted.patch
 Patch6: bz1003059-fsck_gfs2_Check_and_repair_per_node_contents_such_as_quota_changeX.patch
+Patch7: bz1028388-1-libgfs2_Add_sd_heightsize_bounds_checking_in_read_sb.patch
+Patch8: bz1028388-2-fsck_gfs2_Fix_block_size_validation.patch
+Patch9: bz1028388-3-gfs2l_Build_with_D_FILE_OFFSET_BITS_64.patch
+Patch10: bz991204-2-libgfs2_Add_lgfs2_open_mnt_functions.patch
+Patch11: bz991204-3-Switch_is_pathname_mounted_callers_to_lgfs2_open_mnt.patch
+Patch12: bz991204-4-libgfs2_Remove_is_pathname_mounted.patch
+Patch13: bz1059443-1-gfs2_edit_Convert_fssize_to_bytes_before_reporting_fs_size.patch
+Patch14: bz1059443-2-mkfs_gfs2_tests_Enable_debug_output.patch
+Patch15: bz1063842-1-libgfs2_Superblock_building_and_writing_improvements.patch
+Patch16: bz1063842-2-gfs2_utils_Ensure_sb_uuid_uses_are_guarded.patch
+Patch17: bz1063842-3-libgfs2_Add_support_for_new_leaf_hint_fields.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 %prep
 %setup -q -n gfs2-utils
 %patch0 -p1 -b .bz990683-fsck_gfs2_Add_ability_to_detect_journal_inode_indirect_block_corruption
-%patch1 -p1 -b .bz991204-gfs2_grow_Don_t_try_to_open_an_empty_string
+%patch1 -p1 -b .bz991204-1-gfs2_grow_Don_t_try_to_open_an_empty_string
 %patch2 -p1 -b .bz1000066-gfs2_utils_tests_Switch_to_autotest.patch
 %patch3 -p1 -b .bz1001583-1-fsck_gfs2_Allocate_enough_space_for_the_block_map.patch
 %patch4 -p1 -b .bz1001583-2-libgfs2_Move_the_BLOCKMAP_macros_into_fsck_gfs2.patch
 %patch5 -p1 -b .bz996236-gfs2_tool_catch_interrupts_while_the_metafs_is_mounted
 %patch6 -p1 -b .bz1003059-fsck_gfs2_Check_and_repair_per_node_contents_such_as_quota_changeX
+%patch7 -p1 -b .bz1028388-1-libgfs2_Add_sd_heightsize_bounds_checking_in_read_sb
+%patch8 -p1 -b .bz1028388-2-fsck_gfs2_Fix_block_size_validation
+%patch9 -p1 -b .bz1028388-3-gfs2l_Build_with_D_FILE_OFFSET_BITS_64
+%patch10 -p1 -b .bz991204-2-libgfs2_Add_lgfs2_open_mnt_functions
+%patch11 -p1 -b .bz991204-3-Switch_is_pathname_mounted_callers_to_lgfs2_open_mnt
+%patch12 -p1 -b .bz991204-4-libgfs2_Remove_is_pathname_mounted
+%patch13 -p1 -b .bz1059443-1-gfs2_edit_Convert_fssize_to_bytes_before_reporting_fs_size
+%patch14 -p1 -b .bz1059443-2-mkfs_gfs2_tests_Enable_debug_output
+%patch15 -p1 -b .bz1063842-1-libgfs2_Superblock_building_and_writing_improvements
+%patch16 -p1 -b .bz1063842-2-gfs2_utils_Ensure_sb_uuid_uses_are_guarded
+%patch17 -p1 -b .bz1063842-3-libgfs2_Add_support_for_new_leaf_hint_fields
 
 %build
 ./autogen.sh
@@ -103,6 +125,31 @@ file systems.
 %{_mandir}/man5/*
 
 %changelog
+* Fri Mar 07 2014 Andrew Price <anprice@redhat.com> - 3.1.6-13
+- gfs2_edit: Convert fssize to bytes before reporting fs size
+- mkfs.gfs2 tests: Enable debug output
+  Resolves: rhbz#1059443
+- libgfs2: Superblock building and writing improvements
+- gfs2-utils: Ensure sb_uuid uses are guarded
+- libgfs2: Add support for new leaf hint fields
+  Resolves: rhbz#1063842
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.1.6-12
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.1.6-11
+- Mass rebuild 2013-12-27
+
+* Mon Nov 18 2013 Andrew Price <anprice@redhat.com> - 3.1.6-10
+- libgfs2: Add lgfs2_open_mnt* functions
+- Switch is_pathname_mounted callers to lgfs2_open_mnt*
+- libgfs2: Remove is_pathname_mounted
+  Resolves: rhbz#991204
+
+* Wed Nov 13 2013 Andrew Price <anprice@redhat.com> - 3.1.6-9
+- libgfs2: Add sd_heightsize bounds checking in read_sb (3 patches)
+  Resolves: rhbz#1028388
+
 * Tue Sep 17 2013 Andrew Price <anprice@redhat.com> - 3.1.6-8
 - Don't use README.* for docs (it can pick up some patch files)
   Related: rhbz#1000066
