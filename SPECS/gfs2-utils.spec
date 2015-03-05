@@ -11,8 +11,8 @@
 ###############################################################################
 
 Name: gfs2-utils
-Version: 3.1.6
-Release: 13%{?dist}
+Version: 3.1.7
+Release: 6%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -31,6 +31,10 @@ BuildRequires: libblkid-devel
 BuildRequires: check-devel
 URL: https://fedorahosted.org/cluster/wiki/HomePage
 
+%if 0%{?rhel} > 0
+ExclusiveArch: x86_64 s390x
+%endif
+
 # The source for this package was pulled from the upstream git tree.
 # Use the following commands to generate the tarball:
 # git clone git://git.fedorahosted.org/gfs2-utils.git
@@ -38,47 +42,31 @@ URL: https://fedorahosted.org/cluster/wiki/HomePage
 # ./make-tarball.sh
 #
 Source0: https://fedorahosted.org/released/gfs2-utils/gfs2-utils-%{version}.tar.gz
-Patch0: bz990683-fsck_gfs2_Add_ability_to_detect_journal_inode_indirect_block_corruption.patch
-Patch1: bz991204-1-gfs2_grow_Don_t_try_to_open_an_empty_string.patch
-Patch2: bz1000066-gfs2_utils_tests_Switch_to_autotest.patch
-Patch3: bz1001583-1-fsck_gfs2_Allocate_enough_space_for_the_block_map.patch
-Patch4: bz1001583-2-libgfs2_Move_the_BLOCKMAP_macros_into_fsck_gfs2.patch
-Patch5: bz996236-gfs2_tool_catch_interrupts_while_the_metafs_is_mounted.patch
-Patch6: bz1003059-fsck_gfs2_Check_and_repair_per_node_contents_such_as_quota_changeX.patch
-Patch7: bz1028388-1-libgfs2_Add_sd_heightsize_bounds_checking_in_read_sb.patch
-Patch8: bz1028388-2-fsck_gfs2_Fix_block_size_validation.patch
-Patch9: bz1028388-3-gfs2l_Build_with_D_FILE_OFFSET_BITS_64.patch
-Patch10: bz991204-2-libgfs2_Add_lgfs2_open_mnt_functions.patch
-Patch11: bz991204-3-Switch_is_pathname_mounted_callers_to_lgfs2_open_mnt.patch
-Patch12: bz991204-4-libgfs2_Remove_is_pathname_mounted.patch
-Patch13: bz1059443-1-gfs2_edit_Convert_fssize_to_bytes_before_reporting_fs_size.patch
-Patch14: bz1059443-2-mkfs_gfs2_tests_Enable_debug_output.patch
-Patch15: bz1063842-1-libgfs2_Superblock_building_and_writing_improvements.patch
-Patch16: bz1063842-2-gfs2_utils_Ensure_sb_uuid_uses_are_guarded.patch
-Patch17: bz1063842-3-libgfs2_Add_support_for_new_leaf_hint_fields.patch
+Patch0: bz1112342-1-gfs2_utils_tests_Build_unit_tests_with_consistent_cpp_flags.patch
+Patch1: bz1112342-2-gfs2_utils_tests_Fix_unit_tests_for_RHEL7.patch
+Patch2: bz1154786-fsck_gfs2_Improve_reporting_of_pass_timings.patch
+Patch3: bz1146160-fsck_gfs2_Detect_and_correct_corrupt_journals.patch
+Patch4: bz1162817-mkfs_gfs2_Revert_default_resource_group_size.patch
+Patch5: bz1178604-1-fsck_gfs2_fix_broken_i_goal_values_in_inodes.patch
+Patch6: bz1178604-2-gfs2_convert_use_correct_i_goal_values_instead_of_zeros_for_inodes.patch
+Patch7: bz1178604-3-tests_test_for_incorrect_inode_i_goal_values.patch
+Patch8: bz1178604-4-fsck_gfs2_Reprocess_nodes_if_anything_changed_addendum_1_of_2.patch
+Patch9: bz1178604-5-fsck_gfs2_addendum_to_fix_broken_i_goal_values_in_inodes_addendum_2_of_2.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 %prep
-%setup -q -n gfs2-utils
-%patch0 -p1 -b .bz990683-fsck_gfs2_Add_ability_to_detect_journal_inode_indirect_block_corruption
-%patch1 -p1 -b .bz991204-1-gfs2_grow_Don_t_try_to_open_an_empty_string
-%patch2 -p1 -b .bz1000066-gfs2_utils_tests_Switch_to_autotest.patch
-%patch3 -p1 -b .bz1001583-1-fsck_gfs2_Allocate_enough_space_for_the_block_map.patch
-%patch4 -p1 -b .bz1001583-2-libgfs2_Move_the_BLOCKMAP_macros_into_fsck_gfs2.patch
-%patch5 -p1 -b .bz996236-gfs2_tool_catch_interrupts_while_the_metafs_is_mounted
-%patch6 -p1 -b .bz1003059-fsck_gfs2_Check_and_repair_per_node_contents_such_as_quota_changeX
-%patch7 -p1 -b .bz1028388-1-libgfs2_Add_sd_heightsize_bounds_checking_in_read_sb
-%patch8 -p1 -b .bz1028388-2-fsck_gfs2_Fix_block_size_validation
-%patch9 -p1 -b .bz1028388-3-gfs2l_Build_with_D_FILE_OFFSET_BITS_64
-%patch10 -p1 -b .bz991204-2-libgfs2_Add_lgfs2_open_mnt_functions
-%patch11 -p1 -b .bz991204-3-Switch_is_pathname_mounted_callers_to_lgfs2_open_mnt
-%patch12 -p1 -b .bz991204-4-libgfs2_Remove_is_pathname_mounted
-%patch13 -p1 -b .bz1059443-1-gfs2_edit_Convert_fssize_to_bytes_before_reporting_fs_size
-%patch14 -p1 -b .bz1059443-2-mkfs_gfs2_tests_Enable_debug_output
-%patch15 -p1 -b .bz1063842-1-libgfs2_Superblock_building_and_writing_improvements
-%patch16 -p1 -b .bz1063842-2-gfs2_utils_Ensure_sb_uuid_uses_are_guarded
-%patch17 -p1 -b .bz1063842-3-libgfs2_Add_support_for_new_leaf_hint_fields
+%setup -q -n gfs2-utils-%{version}
+%patch0 -p1 -b .bz1112342-1-gfs2_utils_tests_Build_unit_tests_with_consistent_cpp_flags
+%patch1 -p1 -b .bz1112342-2-gfs2_utils_tests_Fix_unit_tests_for_RHEL7
+%patch2 -p1 -b .bz1154786-fsck_gfs2_Improve_reporting_of_pass_timings
+%patch3 -p1 -b .bz1146160-fsck_gfs2_Detect_and_correct_corrupt_journals
+%patch4 -p1 -b .bz1162817-mkfs_gfs2_Revert_default_resource_group_size
+%patch5 -p1 -b .bz1178604-1-fsck_gfs2_fix_broken_i_goal_values_in_inodes
+%patch6 -p1 -b .bz1178604-2-gfs2_convert_use_correct_i_goal_values_instead_of_zeros_for_inodes
+%patch7 -p1 -b .bz1178604-3-tests_test_for_incorrect_inode_i_goal_values
+%patch8 -p1 -b .bz1178604-4-fsck_gfs2_Reprocess_nodes_if_anything_changed_addendum_1_of_2
+%patch9 -p1 -b .bz1178604-5-fsck_gfs2_addendum_to_fix_broken_i_goal_values_in_inodes_addendum_2_of_2
 
 %build
 ./autogen.sh
@@ -125,6 +113,42 @@ file systems.
 %{_mandir}/man5/*
 
 %changelog
+* Thu Jan 15 2015 Andrew Price <anprice@redhat.com> - 3.1.7-6
+- fsck.gfs2: fix broken i_goal values in inodes
+- gfs2_convert: use correct i_goal values instead of zeros for inodes
+- tests: test for incorrect inode i_goal values
+- fsck.gfs2: Reprocess nodes if anything changed - addendum 1 of 2
+- fsck.gfs2: addendum to fix broken i_goal values in inodes - addendum 2 of 2
+  Resolves: rhbz#1178604
+
+* Thu Nov 20 2014 Andrew Price <anprice@redhat.com> - 3.1.7-5
+- Update ExclusiveArch
+  Resolves: rhbz#1161936
+
+* Tue Nov 18 2014 Andrew Price <anprice@redhat.com> - 3.1.7-4
+- mkfs.gfs2: Revert default resource group size
+  Resolves: rhbz#1162817
+- Add ExclusiveArch
+  Resolves: rhbz#1161936
+
+* Tue Nov 18 2014 Andrew Price <anprice@redhat.com> - 3.1.7-3
+- fsck.gfs2: Detect and correct corrupt journals
+  Resolves: rhbz#1146160
+
+* Mon Nov 17 2014 Andrew Price <anprice@redhat.com> - 3.1.7-2
+- fsck.gfs2: Improve reporting of pass timings
+  Resolves: rhbz#1154786
+
+* Mon Sep 08 2014 Andrew Price <anprice@redhat.com> - 3.1.7-1
+- Rebase to new upstream version 3.1.7
+- gfs2-utils tests: Fix unit tests for RHEL7
+- gfs2-utils tests: Build unit tests with consistent cpp flags
+  Resolves: rhbz#1112342
+  Resolves: rhbz#1017381
+  Resolves: rhbz#1075135
+  Resolves: rhbz#1079507
+  Resolves: rhbz#1107238
+
 * Fri Mar 07 2014 Andrew Price <anprice@redhat.com> - 3.1.6-13
 - gfs2_edit: Convert fssize to bytes before reporting fs size
 - mkfs.gfs2 tests: Enable debug output
