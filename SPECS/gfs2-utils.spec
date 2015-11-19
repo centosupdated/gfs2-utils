@@ -11,7 +11,7 @@
 ###############################################################################
 
 Name: gfs2-utils
-Version: 3.1.7
+Version: 3.1.8
 Release: 6%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
@@ -21,7 +21,6 @@ Obsoletes: gfs2-cluster < %{version}
 BuildRequires: ncurses-devel
 BuildRequires: kernel-headers
 BuildRequires: automake
-BuildRequires: perl
 BuildRequires: libtool
 BuildRequires: zlib-devel
 BuildRequires: gettext-devel
@@ -42,31 +41,29 @@ ExclusiveArch: x86_64 s390x
 # ./make-tarball.sh
 #
 Source0: https://fedorahosted.org/released/gfs2-utils/gfs2-utils-%{version}.tar.gz
-Patch0: bz1112342-1-gfs2_utils_tests_Build_unit_tests_with_consistent_cpp_flags.patch
-Patch1: bz1112342-2-gfs2_utils_tests_Fix_unit_tests_for_RHEL7.patch
-Patch2: bz1154786-fsck_gfs2_Improve_reporting_of_pass_timings.patch
-Patch3: bz1146160-fsck_gfs2_Detect_and_correct_corrupt_journals.patch
-Patch4: bz1162817-mkfs_gfs2_Revert_default_resource_group_size.patch
-Patch5: bz1178604-1-fsck_gfs2_fix_broken_i_goal_values_in_inodes.patch
-Patch6: bz1178604-2-gfs2_convert_use_correct_i_goal_values_instead_of_zeros_for_inodes.patch
-Patch7: bz1178604-3-tests_test_for_incorrect_inode_i_goal_values.patch
-Patch8: bz1178604-4-fsck_gfs2_Reprocess_nodes_if_anything_changed_addendum_1_of_2.patch
-Patch9: bz1178604-5-fsck_gfs2_addendum_to_fix_broken_i_goal_values_in_inodes_addendum_2_of_2.patch
+Patch0: bz1186515-fsck_gfs2_replace_recent_i_goal_fixes_with_simple_logic.patch
+Patch1: bz1202831-mkfs_gfs2_Allow_longer_cluster_names.patch
+Patch2: bz1236669-1-fsck_gfs2_Change_duptree_structure_to_have_generic_flags.patch
+Patch3: bz1236669-2-fsck_gfs2_Detect_fix_and_clone_duplicate_block_refs_within_a_dinode.patch
+Patch4: bz1225634-1-gfs2_utils_Fix_hang_on_withdraw.patch
+Patch5: bz1225634-2-scripts_rename_gfs2_wd_udev_sh_to_gfs2_withdraw_helper.patch
+Patch6: bz1225634-3-scripts_install_the_withdraw_helper_script.patch
+Patch7: bz1225634-4-scripts_install_the_withdraw_udev_rules_script.patch
+Patch8: bz1162216-gfs2_edit_savemeta_speed_up_is_block_in_per_node.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 %prep
 %setup -q -n gfs2-utils-%{version}
-%patch0 -p1 -b .bz1112342-1-gfs2_utils_tests_Build_unit_tests_with_consistent_cpp_flags
-%patch1 -p1 -b .bz1112342-2-gfs2_utils_tests_Fix_unit_tests_for_RHEL7
-%patch2 -p1 -b .bz1154786-fsck_gfs2_Improve_reporting_of_pass_timings
-%patch3 -p1 -b .bz1146160-fsck_gfs2_Detect_and_correct_corrupt_journals
-%patch4 -p1 -b .bz1162817-mkfs_gfs2_Revert_default_resource_group_size
-%patch5 -p1 -b .bz1178604-1-fsck_gfs2_fix_broken_i_goal_values_in_inodes
-%patch6 -p1 -b .bz1178604-2-gfs2_convert_use_correct_i_goal_values_instead_of_zeros_for_inodes
-%patch7 -p1 -b .bz1178604-3-tests_test_for_incorrect_inode_i_goal_values
-%patch8 -p1 -b .bz1178604-4-fsck_gfs2_Reprocess_nodes_if_anything_changed_addendum_1_of_2
-%patch9 -p1 -b .bz1178604-5-fsck_gfs2_addendum_to_fix_broken_i_goal_values_in_inodes_addendum_2_of_2
+%patch0 -p1 -b .bz1186515-fsck_gfs2_replace_recent_i_goal_fixes_with_simple_logic
+%patch1 -p1 -b .bz1202831-mkfs_gfs2_Allow_longer_cluster_names
+%patch2 -p1 -b .bz1236669-1-fsck_gfs2_Change_duptree_structure_to_have_generic_flags
+%patch3 -p1 -b .bz1236669-2-fsck_gfs2_Detect_fix_and_clone_duplicate_block_refs_within_a_dinode
+%patch4 -p1 -b .bz1225634-1-gfs2_utils_Fix_hang_on_withdraw
+%patch5 -p1 -b .bz1225634-2-scripts_rename_gfs2_wd_udev_sh_to_gfs2_withdraw_helper
+%patch6 -p1 -b .bz1225634-3-scripts_install_the_withdraw_helper_script
+%patch7 -p1 -b .bz1225634-4-scripts_install_the_withdraw_udev_rules_script
+%patch8 -p1 -b .bz1162216-gfs2_edit_savemeta_speed_up_is_block_in_per_node
 
 %build
 ./autogen.sh
@@ -80,25 +77,20 @@ make check
 rm -rf %{buildroot}
 make -C gfs2 install DESTDIR=%{buildroot}
 # Don't ship gfs2_{trace,lockcapture} in this package
-rm -f %{buildroot}/sbin/gfs2_trace
-rm -f %{buildroot}/sbin/gfs2_lockcapture
+rm -f %{buildroot}/usr/sbin/gfs2_trace
+rm -f %{buildroot}/usr/sbin/gfs2_lockcapture
 rm -f %{buildroot}%{_mandir}/man8/gfs2_trace.8
 rm -f %{buildroot}%{_mandir}/man8/gfs2_lockcapture.8
-# Install into /usr/sbin per UsrMove
-mv %{buildroot}/sbin/fsck.gfs2 %{buildroot}/usr/sbin/
-mv %{buildroot}/sbin/mkfs.gfs2 %{buildroot}/usr/sbin/
-mv %{buildroot}/sbin/gfs2_grow %{buildroot}/usr/sbin/
-mv %{buildroot}/sbin/gfs2_jadd %{buildroot}/usr/sbin/
 
 %clean
 rm -rf %{buildroot}
 
-%description -n gfs2-utils
+%description
 The gfs2-utils package contains a number of utilities for creating,
 checking, modifying, and correcting any inconsistencies in GFS2
 file systems.
 
-%files -n gfs2-utils
+%files
 %defattr(-,root,root,-)
 %doc doc/COPYING.* doc/COPYRIGHT doc/*.txt
 %doc doc/README.contributing doc/README.licence doc/README.tests
@@ -109,10 +101,46 @@ file systems.
 %{_sbindir}/gfs2_convert
 %{_sbindir}/gfs2_edit
 %{_sbindir}/tunegfs2
+%{_sbindir}/gfs2_withdraw_helper
 %{_mandir}/man8/*gfs2*
 %{_mandir}/man5/*
+%{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Thu Sep 17 2015 Andrew Price <anprice@redhat.com> - 3.1.8-6
+- gfs2_edit savemeta: speed up is_block_in_per_node()
+  Resolves: rhbz#1162216
+
+* Thu Aug 20 2015 Andrew Price <anprice@redhat.com> - 3.1.8-5
+- gfs2-utils: Fix hang on withdraw (4 patches)
+- Include new withdraw helper scripts in files section
+  Resolves: rhbz#1225634
+
+* Tue Jul 07 2015 Andrew Price <anprice@redhat.com> - 3.1.8-4
+- fsck.gfs2: Change duptree structure to have generic flags
+- fsck.gfs2: Detect, fix and clone duplicate block refs within a dinode
+  Resolves: rhbz#1236669
+
+* Mon Apr 27 2015 Andrew Price <anprice@redhat.com> - 3.1.8-3
+- mkfs.gfs2: Allow longer cluster names
+  Resolves: rhbz#1202831
+
+* Fri Apr 17 2015 Andrew Price <anprice@redhat.com> - 3.1.8-2
+- fsck.gfs2: replace recent i_goal fixes with simple logic
+  Resolves: rhbz#1186515
+
+* Tue Apr 07 2015 Andrew Price <anprice@redhat.com> - 3.1.8-1
+- Rebase to new upstream version 3.1.8
+  Resolves: rhbz#1184482
+  Resolves: rhbz#1153316
+  Resolves: rhbz#1154726
+  Resolves: rhbz#1162216
+  Resolves: rhbz#1165285
+  Resolves: rhbz#1186515
+  Resolves: rhbz#1186847
+  Resolves: rhbz#1194446
+  Resolves: rhbz#1195394
+
 * Thu Jan 15 2015 Andrew Price <anprice@redhat.com> - 3.1.7-6
 - fsck.gfs2: fix broken i_goal values in inodes
 - gfs2_convert: use correct i_goal values instead of zeros for inodes
