@@ -11,8 +11,8 @@
 ###############################################################################
 
 Name: gfs2-utils
-Version: 3.1.8
-Release: 6%{?dist}
+Version: 3.1.9
+Release: 3%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -41,29 +41,19 @@ ExclusiveArch: x86_64 s390x
 # ./make-tarball.sh
 #
 Source0: https://fedorahosted.org/released/gfs2-utils/gfs2-utils-%{version}.tar.gz
-Patch0: bz1186515-fsck_gfs2_replace_recent_i_goal_fixes_with_simple_logic.patch
-Patch1: bz1202831-mkfs_gfs2_Allow_longer_cluster_names.patch
-Patch2: bz1236669-1-fsck_gfs2_Change_duptree_structure_to_have_generic_flags.patch
-Patch3: bz1236669-2-fsck_gfs2_Detect_fix_and_clone_duplicate_block_refs_within_a_dinode.patch
-Patch4: bz1225634-1-gfs2_utils_Fix_hang_on_withdraw.patch
-Patch5: bz1225634-2-scripts_rename_gfs2_wd_udev_sh_to_gfs2_withdraw_helper.patch
-Patch6: bz1225634-3-scripts_install_the_withdraw_helper_script.patch
-Patch7: bz1225634-4-scripts_install_the_withdraw_udev_rules_script.patch
-Patch8: bz1162216-gfs2_edit_savemeta_speed_up_is_block_in_per_node.patch
+Patch0: bz1348703-fsck_gfs2_undo_functions_can_stop_too_early_on_duplicates.patch
+Patch1: bz1350597-fsck_gfs2_link_count_checking_wrong_inode_s_formal_inode_number.patch
+Patch2: bz1350600-fsck_gfs2_check_formal_inode_number_when_links_go_from_1_to_2.patch
+Patch3: bz1326508-gfs2_5_Clarify_the_availability_of_the_loccookie_option.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 %prep
 %setup -q -n gfs2-utils-%{version}
-%patch0 -p1 -b .bz1186515-fsck_gfs2_replace_recent_i_goal_fixes_with_simple_logic
-%patch1 -p1 -b .bz1202831-mkfs_gfs2_Allow_longer_cluster_names
-%patch2 -p1 -b .bz1236669-1-fsck_gfs2_Change_duptree_structure_to_have_generic_flags
-%patch3 -p1 -b .bz1236669-2-fsck_gfs2_Detect_fix_and_clone_duplicate_block_refs_within_a_dinode
-%patch4 -p1 -b .bz1225634-1-gfs2_utils_Fix_hang_on_withdraw
-%patch5 -p1 -b .bz1225634-2-scripts_rename_gfs2_wd_udev_sh_to_gfs2_withdraw_helper
-%patch6 -p1 -b .bz1225634-3-scripts_install_the_withdraw_helper_script
-%patch7 -p1 -b .bz1225634-4-scripts_install_the_withdraw_udev_rules_script
-%patch8 -p1 -b .bz1162216-gfs2_edit_savemeta_speed_up_is_block_in_per_node
+%patch0 -p1 -b .bz1348703-fsck_gfs2_undo_functions_can_stop_too_early_on_duplicates
+%patch1 -p1 -b .bz1350597-fsck_gfs2_link_count_checking_wrong_inode_s_formal_inode_number
+%patch2 -p1 -b .bz1350600-fsck_gfs2_check_formal_inode_number_when_links_go_from_1_to_2
+%patch3 -p1 -b .bz1326508-gfs2_5_Clarify_the_availability_of_the_loccookie_option
 
 %build
 ./autogen.sh
@@ -102,11 +92,37 @@ file systems.
 %{_sbindir}/gfs2_edit
 %{_sbindir}/tunegfs2
 %{_sbindir}/gfs2_withdraw_helper
+%{_sbindir}/glocktop
 %{_mandir}/man8/*gfs2*
+%{_mandir}/man8/glocktop*
 %{_mandir}/man5/*
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Wed Jul 20 2016 Andrew Price <anprice@redhat.com> - 3.1.9-3
+- gfs2(5): Clarify the availability of the loccookie option
+  Resolves: rhbz#1326508
+
+* Wed Jul 06 2016 Andrew Price <anprice@redhat.com> - 3.1.9-2
+- fsck.gfs2: "undo" functions can stop too early on duplicates
+  Resolves: rhbz#1348703
+- fsck.gfs2: link count checking wrong inode's formal inode number
+  Resolves: rhbz#1350597
+- fsck.gfs2: check formal inode number when links go from 1 to 2
+  Resolves: rhbz#1350600
+
+* Tue Jun 07 2016 Andrew Price <anprice@redhat.com> - 3.1.9-1
+- Rebase to new upstream release 3.1.9
+  Resolves: rhbz#1271674
+  Resolves: rhbz#1162819
+  Resolves: rhbz#1196321
+  Resolves: rhbz#1202814
+  Resolves: rhbz#1251036
+  Resolves: rhbz#1257625
+  Resolves: rhbz#1268045
+  Resolves: rhbz#1283866
+  Resolves: rhbz#1332728
+
 * Thu Sep 17 2015 Andrew Price <anprice@redhat.com> - 3.1.8-6
 - gfs2_edit savemeta: speed up is_block_in_per_node()
   Resolves: rhbz#1162216
