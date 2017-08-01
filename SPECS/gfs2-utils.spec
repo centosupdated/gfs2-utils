@@ -11,8 +11,8 @@
 ###############################################################################
 
 Name: gfs2-utils
-Version: 3.1.9
-Release: 3%{?dist}.1
+Version: 3.1.10
+Release: 3%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -27,11 +27,12 @@ BuildRequires: gettext-devel
 BuildRequires: bison
 BuildRequires: flex
 BuildRequires: libblkid-devel
+BuildRequires: libuuid-devel
 BuildRequires: check-devel
 URL: https://fedorahosted.org/cluster/wiki/HomePage
 
 %if 0%{?rhel} > 0
-ExclusiveArch: x86_64 s390x
+ExclusiveArch: x86_64 s390x ppc64le
 %endif
 
 # The source for this package was pulled from the upstream git tree.
@@ -40,24 +41,23 @@ ExclusiveArch: x86_64 s390x
 # cd gfs2-utils
 # ./make-tarball.sh
 #
-Source0: https://fedorahosted.org/released/gfs2-utils/gfs2-utils-%{version}.tar.gz
-Patch0: bz1348703-fsck_gfs2_undo_functions_can_stop_too_early_on_duplicates.patch
-Patch1: bz1350597-fsck_gfs2_link_count_checking_wrong_inode_s_formal_inode_number.patch
-Patch2: bz1350600-fsck_gfs2_check_formal_inode_number_when_links_go_from_1_to_2.patch
-Patch3: bz1326508-gfs2_5_Clarify_the_availability_of_the_loccookie_option.patch
-Patch4: bz1437009-mkfs_gfs2_Disable_rgrp_alignment_when_dev_topology_is_unsuitable.patch
-Patch5: bz1437125-gfs2_grow_Disable_rgrp_alignment_when_dev_topology_is_unsuitable.patch
+Source0: https://releases.pagure.org/gfs2-utils/gfs2-utils-%{version}.tar.gz
+Patch0: bz1326508-gfs2_5_Clarify_the_availability_of_the_loccookie_option.patch
+Patch1: bz1436772-gfs2_grow_Disable_rgrp_alignment_when_dev_topology_is_unsuitable.patch
+Patch2: bz1440269-1-mkfs_gfs2_Free_unnecessary_cached_pages_disable_readahead.patch
+Patch3: bz1440269-2-mkfs_gfs2_Fix_resource_group_alignment_issue.patch
+Patch4: bz1440269-3-libgfs2_Issue_one_write_per_rgrp_when_creating_them.patch
+
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 %prep
 %setup -q -n gfs2-utils-%{version}
-%patch0 -p1 -b .bz1348703-fsck_gfs2_undo_functions_can_stop_too_early_on_duplicates
-%patch1 -p1 -b .bz1350597-fsck_gfs2_link_count_checking_wrong_inode_s_formal_inode_number
-%patch2 -p1 -b .bz1350600-fsck_gfs2_check_formal_inode_number_when_links_go_from_1_to_2
-%patch3 -p1 -b .bz1326508-gfs2_5_Clarify_the_availability_of_the_loccookie_option
-%patch4 -p1 -b .bz1437009-mkfs_gfs2_Disable_rgrp_alignment_when_dev_topology_is_unsuitable
-%patch5 -p1 -b .bz1437125-gfs2_grow_Disable_rgrp_alignment_when_dev_topology_is_unsuitable
+%patch0 -p1 -b .bz1326508-gfs2_5_Clarify_the_availability_of_the_loccookie_option
+%patch1 -p1 -b .bz1436772-gfs2_grow_Disable_rgrp_alignment_when_dev_topology_is_unsuitable
+%patch2 -p1 -b .bz1440269-1-mkfs_gfs2_Free_unnecessary_cached_pages_disable_readahead
+%patch3 -p1 -b .bz1440269-2-mkfs_gfs2_Fix_resource_group_alignment_issue
+%patch4 -p1 -b .bz1440269-3-libgfs2_Issue_one_write_per_rgrp_when_creating_them
 
 %build
 ./autogen.sh
@@ -103,11 +103,28 @@ file systems.
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
-* Wed Mar 29 2017 Andrew Price <anprice@redhat.com> - 3.1.9-3.1
-- mkfs.gfs2: Disable rgrp alignment when dev topology is unsuitable
-  Resolves: rhbz#1437009
+* Tue Apr 18 2017 Andrew Price <anprice@redhat.com> - 3.1.10-3
+- libgfs2: Issue one write per rgrp when creating them
+- mkfs.gfs2: Fix resource group alignment issue
+- mkfs.gfs2: Free unnecessary cached pages, disable readahead
+  Resolves: rhbz#1440269
+
+* Tue Mar 28 2017 Andrew Price <anprice@redhat.com> - 3.1.10-2
 - gfs2_grow: Disable rgrp alignment when dev topology is unsuitable
-  Resolves: rhbz#1437125
+  Resolves: rhbz#1436772
+
+* Tue Mar 28 2017 Andrew Price <anprice@redhat.com> - 3.1.10-1
+- Rebase to new upstream version 3.1.10
+  Resolves: rhbz#1348601
+  Resolves: rhbz#1356685
+  Resolves: rhbz#1382087
+  Resolves: rhbz#1405163
+  Resolves: rhbz#1430399
+- Make dependency on libuuid explicit
+
+* Wed Mar 15 2017 Andrew Price <anprice@redhat.com> - 3.1.9-4
+- Enable ppc64le builds
+  Resolves: rhbz#1426651
 
 * Wed Jul 20 2016 Andrew Price <anprice@redhat.com> - 3.1.9-3
 - gfs2(5): Clarify the availability of the loccookie option

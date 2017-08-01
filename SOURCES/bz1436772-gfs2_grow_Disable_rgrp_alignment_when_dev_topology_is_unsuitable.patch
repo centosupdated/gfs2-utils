@@ -1,4 +1,4 @@
-commit 64688d3f3a4fb2134cbb9f7fd2d1d500df893aac
+commit ae565c82568a8b8068c225d8534c68c9989ccbe3
 Author: Andrew Price <anprice@redhat.com>
 Date:   Tue Mar 28 21:32:42 2017 +0100
 
@@ -8,7 +8,7 @@ Date:   Tue Mar 28 21:32:42 2017 +0100
     are not reliable swidth and sunit values, so disable rgrp stripe
     alignment in that case.
     
-    Resolves: rhbz#1437125
+    Resolves: rhbz#1436772
     
     Signed-off-by: Andrew Price <anprice@redhat.com>
 
