@@ -12,7 +12,7 @@
 
 Name: gfs2-utils
 Version: 3.2.0
-Release: 5%{?dist}
+Release: 7%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -37,6 +37,8 @@ Patch0: bz1622050-1-fsck_gfs2_Don_t_check_fs_formats_we_don_t_recognise.patch
 Patch1: bz1622050-2-libgfs2_Fix_pointer_cast_byte_order_issue.patch
 Patch2: bz1659490-gfs2_utils_Wrong_hash_value_used_to_clean_journals.patch
 Patch3: bz1698858-mkfs_gfs2_Improve_alignment_of_first_resource_group.patch
+Patch4: bz1757115-gfs2_5_General_updates_and_layout_improvements.patch
+Patch5: bz1693000-fsck_gfs2_8_Manpage_updates.patch
 
 %prep
 %setup -q -n gfs2-utils-%{version}
@@ -44,6 +46,8 @@ Patch3: bz1698858-mkfs_gfs2_Improve_alignment_of_first_resource_group.patch
 %patch1 -p1 -b .bz1622050-2-libgfs2_Fix_pointer_cast_byte_order_issue
 %patch2 -p1 -b .bz1659490-gfs2_utils_Wrong_hash_value_used_to_clean_journals
 %patch3 -p1 -b .bz1698858-mkfs_gfs2_Improve_alignment_of_first_resource_group
+%patch4 -p1 -b .bz1757115-gfs2_5_General_updates_and_layout_improvements
+%patch5 -p1 -b .bz1693000-fsck_gfs2_8_Manpage_updates
 
 %build
 ./autogen.sh
@@ -83,6 +87,14 @@ modifying, and correcting inconsistencies in GFS2 file systems.
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Fri Oct 18 2019 Andrew Price <anprice@redhat.com> - 3.2.0-7
+- fsck.gfs2(8): Manpage updates
+  Resolves: rhbz#1693000
+
+* Wed Oct 16 2019 Andrew Price <anprice@redhat.com> - 3.2.0-6
+- gfs2.5: General updates and layout improvements
+  Resolves: rhbz#1757115
+
 * Fri May 03 2019 Andrew Price <anprice@redhat.com> - 3.2.0-5
 - mkfs.gfs2: Improve alignment of first resource group
   Resolves: rhbz#1698858
