@@ -12,7 +12,7 @@
 
 Name: gfs2-utils
 Version: 3.2.0
-Release: 7%{?dist}
+Release: 8%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -39,6 +39,8 @@ Patch2: bz1659490-gfs2_utils_Wrong_hash_value_used_to_clean_journals.patch
 Patch3: bz1698858-mkfs_gfs2_Improve_alignment_of_first_resource_group.patch
 Patch4: bz1757115-gfs2_5_General_updates_and_layout_improvements.patch
 Patch5: bz1693000-fsck_gfs2_8_Manpage_updates.patch
+Patch6: bz1839219-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size.patch
+
 
 %prep
 %setup -q -n gfs2-utils-%{version}
@@ -48,6 +50,7 @@ Patch5: bz1693000-fsck_gfs2_8_Manpage_updates.patch
 %patch3 -p1 -b .bz1698858-mkfs_gfs2_Improve_alignment_of_first_resource_group
 %patch4 -p1 -b .bz1757115-gfs2_5_General_updates_and_layout_improvements
 %patch5 -p1 -b .bz1693000-fsck_gfs2_8_Manpage_updates
+%patch6 -p1 -b .bz1839219-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size
 
 %build
 ./autogen.sh
@@ -87,6 +90,10 @@ modifying, and correcting inconsistencies in GFS2 file systems.
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Tue Jun 02 2020 Andrew Price <anprice@redhat.com> - 3.2.0-8
+- mkfs.gfs2: Don't use i/o limits hints <4K for block size
+  Resolves: rhbz#1839219
+
 * Fri Oct 18 2019 Andrew Price <anprice@redhat.com> - 3.2.0-7
 - fsck.gfs2(8): Manpage updates
   Resolves: rhbz#1693000
