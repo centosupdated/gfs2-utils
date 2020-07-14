@@ -12,7 +12,7 @@
 
 Name: gfs2-utils
 Version: 3.2.0
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -40,7 +40,9 @@ Patch3: bz1698858-mkfs_gfs2_Improve_alignment_of_first_resource_group.patch
 Patch4: bz1757115-gfs2_5_General_updates_and_layout_improvements.patch
 Patch5: bz1693000-fsck_gfs2_8_Manpage_updates.patch
 Patch6: bz1839219-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size.patch
-
+Patch7: bz1833141-1-gfs2_jadd_Handle_out_of_space_issues.patch
+Patch8: bz1833141-2-gfs2_jadd_error_handling_overhaul.patch
+Patch9: bz1818983-gfs2_5_Update_some_mentions_of_gfs2_tool.patch
 
 %prep
 %setup -q -n gfs2-utils-%{version}
@@ -51,6 +53,9 @@ Patch6: bz1839219-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size.patch
 %patch4 -p1 -b .bz1757115-gfs2_5_General_updates_and_layout_improvements
 %patch5 -p1 -b .bz1693000-fsck_gfs2_8_Manpage_updates
 %patch6 -p1 -b .bz1839219-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size
+%patch7 -p1 -b .bz1833141-1-gfs2_jadd_Handle_out_of_space_issues
+%patch8 -p1 -b .bz1833141-2-gfs2_jadd_error_handling_overhaul
+%patch9 -p1 -b .bz1818983-gfs2_5_Update_some_mentions_of_gfs2_tool
 
 %build
 ./autogen.sh
@@ -90,6 +95,13 @@ modifying, and correcting inconsistencies in GFS2 file systems.
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Tue Jun 09 2020 Andrew Price <anprice@redhat.com> - 3.2.0-9
+- gfs2_jadd: Handle out-of-space issues
+- gfs2_jadd: error handling overhaul
+  Resolves: rhbz#1833141
+- gfs2.5: Update some mentions of gfs2_tool
+  Resolves: rhbz#1818983
+
 * Tue Jun 02 2020 Andrew Price <anprice@redhat.com> - 3.2.0-8
 - mkfs.gfs2: Don't use i/o limits hints <4K for block size
   Resolves: rhbz#1839219
