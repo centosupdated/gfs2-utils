@@ -1,0 +1,41 @@
+commit 9b201fd8c20a27d5802862ed63e895b5e4204b3e
+Author: Andrew Price <anprice@redhat.com>
+Date:   Fri Jun 14 11:41:03 2019 +0100
+
+    fsck.gfs2: Disambiguate check_metalist
+    
+    Rename to pass1_check_metalist
+    
+    Signed-off-by: Andrew Price <anprice@redhat.com>
+
+diff --git a/gfs2/fsck/pass1.c b/gfs2/fsck/pass1.c
+index 0b59971d..f03078e9 100644
+--- a/gfs2/fsck/pass1.c
++++ b/gfs2/fsck/pass1.c
+@@ -39,7 +39,7 @@ struct block_count {
+ };
+ 
+ static int p1check_leaf(struct gfs2_inode *ip, uint64_t block, void *private);
+-static int check_metalist(struct gfs2_inode *ip, uint64_t block,
++static int pass1_check_metalist(struct gfs2_inode *ip, uint64_t block,
+ 			  struct gfs2_buffer_head **bh, int h, int *is_valid,
+ 			  int *was_duplicate, void *private);
+ static int undo_check_metalist(struct gfs2_inode *ip, uint64_t block,
+@@ -191,7 +191,7 @@ out:
+ struct metawalk_fxns pass1_fxns = {
+ 	.private = NULL,
+ 	.check_leaf = p1check_leaf,
+-	.check_metalist = check_metalist,
++	.check_metalist = pass1_check_metalist,
+ 	.check_data = pass1_check_data,
+ 	.check_eattr_indir = check_eattr_indir,
+ 	.check_eattr_leaf = check_eattr_leaf,
+@@ -344,7 +344,7 @@ static int p1check_leaf(struct gfs2_inode *ip, uint64_t block, void *private)
+ 	return 0;
+ }
+ 
+-static int check_metalist(struct gfs2_inode *ip, uint64_t block,
++static int pass1_check_metalist(struct gfs2_inode *ip, uint64_t block,
+ 			  struct gfs2_buffer_head **bh, int h, int *is_valid,
+ 			  int *was_duplicate, void *private)
+ {

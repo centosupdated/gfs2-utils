@@ -12,7 +12,7 @@
 
 Name: gfs2-utils
 Version: 3.1.10
-Release: 9%{?dist}
+Release: 11%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -54,6 +54,16 @@ Patch8: bz1498068-mkfs_gfs2_Scale_down_journal_size_for_smaller_devices.patch
 Patch9: bz1544944-glocktop_Remove_a_non_existent_flag_from_the_usage_string.patch
 Patch10: bz1616389-1-fsck_gfs2_Don_t_check_fs_formats_we_don_t_recognise.patch
 Patch11: bz1616389-2-libgfs2_Fix_pointer_cast_byte_order_issue.patch
+Patch12: bz1487726-1-libgfs2_Use_sizeof_for_reserved_fields_in_ondisk_c.patch
+Patch13: bz1487726-2-fsck_gfs2_Disambiguate_check_data.patch
+Patch14: bz1487726-3-gfs2_utils_Accept_a_char_instead_of_a_buffer_head_in_gfs2_check_meta.patch
+Patch15: bz1487726-4-fsck_gfs2_Disambiguate_check_metalist.patch
+Patch16: bz1487726-5-fsck_gfs2_Fix_segfault_in_build_and_check_metalist.patch
+Patch17: bz1487726-6-fsck_gfs2_Retain_context_for_indirect_pointers_in_check_metalist.patch
+Patch18: bz1487726-7-fsck_gfs2_Clear_bad_indirect_block_pointers_when_bitmap_meets_expectations.patch
+Patch19: bz1837640-1-gfs2_jadd_Handle_out_of_space_issues.patch
+Patch20: bz1837640-2-gfs2_jadd_error_handling_overhaul.patch
+
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -71,6 +81,15 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 %patch9 -p1 -b .bz1544944-glocktop_Remove_a_non_existent_flag_from_the_usage_string
 %patch10 -p1 -b .bz1616389-1-fsck_gfs2_Don_t_check_fs_formats_we_don_t_recognise
 %patch11 -p1 -b .bz1616389-2-libgfs2_Fix_pointer_cast_byte_order_issue
+%patch12 -p1 -b .bz1487726-1-libgfs2_Use_sizeof_for_reserved_fields_in_ondisk_c
+%patch13 -p1 -b .bz1487726-2-fsck_gfs2_Disambiguate_check_data
+%patch14 -p1 -b .bz1487726-3-gfs2_utils_Accept_a_char_instead_of_a_buffer_head_in_gfs2_check_meta
+%patch15 -p1 -b .bz1487726-4-fsck_gfs2_Disambiguate_check_metalist
+%patch16 -p1 -b .bz1487726-5-fsck_gfs2_Fix_segfault_in_build_and_check_metalist
+%patch17 -p1 -b .bz1487726-6-fsck_gfs2_Retain_context_for_indirect_pointers_in_check_metalist
+%patch18 -p1 -b .bz1487726-7-fsck_gfs2_Clear_bad_indirect_block_pointers_when_bitmap_meets_expectations
+%patch19 -p1 -b .bz1837640-1-gfs2_jadd_Handle_out_of_space_issues
+%patch20 -p1 -b .bz1837640-2-gfs2_jadd_error_handling_overhaul
 
 %build
 ./autogen.sh
@@ -116,6 +135,21 @@ file systems.
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Mon Jun 08 2020 Andrew Price <anprice@redhat.com> - 3.1.10-11
+- gfs2_jadd: Handle out-of-space issues
+- gfs2_jadd: error handling overhaul
+  Resolves: rhbz#1837640
+
+* Tue Apr 28 2020 Andrew Price <anprice@redhat.com> - 3.1.10-10
+- libgfs2: Use sizeof for 'reserved' fields in ondisk.c
+- fsck.gfs2: Disambiguate 'check_data'
+- gfs2-utils: Accept a char* instead of a buffer head in gfs2_check_meta
+- fsck.gfs2: Disambiguate check_metalist
+- fsck.gfs2: Fix segfault in build_and_check_metalist
+- fsck.gfs2: Retain context for indirect pointers in ->check_metalist
+- fsck.gfs2: Clear bad indirect block pointers when bitmap meets expectations
+  Resolves: rhbz#1487726
+
 * Thu Sep 06 2018 Andrew Price <anprice@redhat.com> - 3.1.10-9
 - fsck.gfs2: Don't check fs formats we don't recognise
 - libgfs2: Fix pointer cast byte order issue
