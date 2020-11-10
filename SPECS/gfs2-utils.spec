@@ -12,7 +12,7 @@
 
 Name: gfs2-utils
 Version: 3.1.10
-Release: 11%{?dist}
+Release: 11%{?dist}.1
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Kernel
 Summary: Utilities for managing the global file system (GFS2)
@@ -32,7 +32,7 @@ BuildRequires: check-devel
 URL: https://pagure.io/gfs2-utils
 
 %if 0%{?rhel} > 0
-ExclusiveArch: x86_64 s390x ppc64le %{ix86} aarch64
+ExclusiveArch: x86_64 s390x ppc64le
 %endif
 
 # The source for this package was pulled from the upstream git tree.
@@ -63,7 +63,7 @@ Patch17: bz1487726-6-fsck_gfs2_Retain_context_for_indirect_pointers_in_check_met
 Patch18: bz1487726-7-fsck_gfs2_Clear_bad_indirect_block_pointers_when_bitmap_meets_expectations.patch
 Patch19: bz1837640-1-gfs2_jadd_Handle_out_of_space_issues.patch
 Patch20: bz1837640-2-gfs2_jadd_error_handling_overhaul.patch
-
+Patch21: bz1853625-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -90,6 +90,7 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 %patch18 -p1 -b .bz1487726-7-fsck_gfs2_Clear_bad_indirect_block_pointers_when_bitmap_meets_expectations
 %patch19 -p1 -b .bz1837640-1-gfs2_jadd_Handle_out_of_space_issues
 %patch20 -p1 -b .bz1837640-2-gfs2_jadd_error_handling_overhaul
+%patch21 -p1 -b .bz1853625-mkfs_gfs2_Don_t_use_i_o_limits_hints_4K_for_block_size
 
 %build
 ./autogen.sh
@@ -135,6 +136,10 @@ file systems.
 %{_prefix}/lib/udev/rules.d/82-gfs2-withdraw.rules
 
 %changelog
+* Thu Oct 01 2020 Andrew Price <anprice@redhat.com> - 3.1.10-11.1
+- mkfs.gfs2: Don't use i/o limits hints <4K for block size
+  Resolves: rhbz#1853625
+
 * Mon Jun 08 2020 Andrew Price <anprice@redhat.com> - 3.1.10-11
 - gfs2_jadd: Handle out-of-space issues
 - gfs2_jadd: error handling overhaul
