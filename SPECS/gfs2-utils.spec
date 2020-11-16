@@ -32,7 +32,7 @@ BuildRequires: check-devel
 URL: https://pagure.io/gfs2-utils
 
 %if 0%{?rhel} > 0
-ExclusiveArch: x86_64 s390x ppc64le
+ExclusiveArch: x86_64 s390x ppc64le %{ix86} aarch64
 %endif
 
 # The source for this package was pulled from the upstream git tree.
